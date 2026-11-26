@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobrômetro</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--cream:#f5e9c8;--ink:#1c1c1c;--red:#d62828;--green:#7fc24a;--yellow:#f7d117;--orange:#f08a24}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:14px;
+background:#c98f4e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h6v6H0z' fill='%23c98f4e'/%3E%3Cpath d='M0 0h3v3H0zM3 3h3v3H3z' fill='%23c0863f'/%3E%3C/svg%3E");
+font-family:"Comic Sans MS","Chalkboard SE","Segoe Print",system-ui,sans-serif;color:var(--ink)}
+.card{width:100%;max-width:560px;background:var(--cream);border:6px solid var(--ink);border-radius:26px;
+box-shadow:10px 10px 0 rgba(0,0,0,.35);padding:16px 16px 22px}
+h1{margin:2px 0 4px;text-align:center;font-size:clamp(34px,11vw,62px);color:var(--red);letter-spacing:1px;
+-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 rgba(0,0,0,.25)}
+svg{display:block;width:100%;height:auto}
+#needle{transition:transform 1.6s cubic-bezier(.2,.9,.25,1.05);transform-origin:200px 210px;transform:rotate(-180deg)}
+#msg{text-align:center;font-size:clamp(15px,4.4vw,20px);font-weight:700;margin:0 0 14px;min-height:2.6em}
+#go{display:block;width:100%;padding:18px 10px;border:5px solid var(--ink);border-radius:18px;
+background:var(--red);color:#fff;font:inherit;font-size:clamp(20px,6vw,28px);font-weight:700;cursor:pointer;
+box-shadow:6px 6px 0 var(--ink);text-shadow:2px 2px 0 rgba(0,0,0,.3)}
+#go:active{transform:translate(6px,6px);box-shadow:none}
+#go[disabled]{opacity:.65;cursor:wait}
+.kofi{display:inline-flex;align-items:center;gap:6px;margin:14px auto 0;padding:6px 12px;
+border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;
+font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
+.kofiwrap{text-align:center}
+.kofi i{font-style:normal;font-size:22px;line-height:1}
+.kofi:active{transform:translate(2px,2px);box-shadow:none}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Sobrômetro</h1>
+  <svg viewBox="0 0 400 250" role="img" aria-label="Medidor de créditos restantes">
+    <g id="bands"></g>
+    <g id="ticks" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round"></g>
+    <g id="labels" fill="#1c1c1c" font-size="21" font-weight="700" font-family="inherit"></g>
+    <g id="needle">
+      <path d="M200 210 L188 198 L330 204 L188 222 Z" fill="var(--red)" stroke="#1c1c1c" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="200" cy="210" r="13" fill="var(--red)" stroke="#1c1c1c" stroke-width="4"/>
+      <circle cx="200" cy="210" r="4" fill="#fff"/>
+    </g>
+  </svg>
+  <p id="msg">Vai encarar?</p>
+  <button id="go">MEDIR!</button>
+  <div class="kofiwrap"><a class="kofi" href="https://ko-fi.com/wbayer" target="_blank" rel="noopener"><i>☕</i> me paga um cafézin</a></div>
+</main>
+<script>
+const C={x:200,y:210},R1=108,R2=168,ns="http://www.w3.org/2000/svg";
+const pt=(r,a)=>[C.x+r*Math.cos(a*Math.PI/180),C.y-r*Math.sin(a*Math.PI/180)];
+const ang=p=>p*1.8;                       // 0% -> direita (Nada!), 100% -> esquerda (sobrou)
+const g=id=>document.getElementById(id);
+const segs=[{a:0,b:33,c:"var(--orange)",t:"Nada!"},{a:33,b:66,c:"var(--yellow)",t:"um restin"},{a:66,b:100,c:"var(--green)",t:"sobrou"}];
+
+segs.forEach((s,i)=>{
+  const a1=ang(s.a),a2=ang(s.b),[x1,y1]=pt(R2,a1),[x2,y2]=pt(R2,a2),[x3,y3]=pt(R1,a2),[x4,y4]=pt(R1,a1);
+  const p=document.createElementNS(ns,"path");
+  p.setAttribute("d",`M${x1} ${y1} A${R2} ${R2} 0 0 0 ${x2} ${y2} L${x3} ${y3} A${R1} ${R1} 0 0 1 ${x4} ${y4} Z`);
+  p.setAttribute("fill",s.c);p.setAttribute("stroke","#1c1c1c");p.setAttribute("stroke-width","4");
+  g("bands").appendChild(p);
+  // trilho do texto SEMPRE da esquerda para a direita (sweep 1), senão o texto vira de cabeça pra baixo
+  const id="arc"+i,r=R1+20,[sx,sy]=pt(r,a2),[ex,ey]=pt(r,a1);
+  const d=document.createElementNS(ns,"path");
+  d.setAttribute("id",id);d.setAttribute("fill","none");
+  d.setAttribute("d",`M${sx} ${sy} A${r} ${r} 0 0 1 ${ex} ${ey}`);
+  g("labels").appendChild(d);
+  const t=document.createElementNS(ns,"text"),tp=document.createElementNS(ns,"textPath");
+  tp.setAttribute("href","#"+id);tp.setAttribute("startOffset","50%");tp.setAttribute("text-anchor","middle");
+  tp.textContent=s.t;t.appendChild(tp);g("labels").appendChild(t);
+});
+for(let p=0;p<=100;p+=5){const a=ang(p),[x1,y1]=pt(R1,a),[x2,y2]=pt(p%25?R1+12:R1+22,a);
+  const l=document.createElementNS(ns,"line");l.setAttribute("x1",x1);l.setAttribute("y1",y1);
+  l.setAttribute("x2",x2);l.setAttribute("y2",y2);l.setAttribute("stroke-width",p%25?2:3.5);g("ticks").appendChild(l);}
+
+const falas={
+  verde:["Relaxa, tá sobrando. 😎","Pode gastar à vontade. 🤑","Tanque cheio, patrão! ⛽"],
+  amarelo:["Dá pra ir, mas segura a mão. 🤏","Meio tanque. Nada de bobagem. 👀","Tá bom, mas não abusa. 😅"],
+  laranja:["Um restin só... caprichado! 😬","No sopro, hein? 🫠","Economiza que ainda dá. 🙏"],
+  nada:["Nada! Acabou, meu nobre. 💀","Zerado. Volta amanhã. 🪦","Secou. Nem um tiquinho. 🏜️"]
+};
+const pick=a=>a[Math.random()*a.length|0];
+let girando=false;
+
+function medir(forcarZero){
+  if(girando)return;girando=true;g("go").disabled=true;
+  const pct=forcarZero?Math.random()*2:Math.random()*100;
+  g("msg").textContent="Calculando o estrago…";
+  g("needle").style.transform=`rotate(${-ang(pct)}deg)`;
+  setTimeout(()=>{
+    g("msg").textContent=pct>66?pick(falas.verde):pct>33?pick(falas.amarelo):pct>5?pick(falas.laranja):pick(falas.nada);
+    girando=false;g("go").disabled=false;
+  },1650);
+}
+g("go").addEventListener("click",e=>medir(e.shiftKey));
+g("go").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();medir(e.shiftKey)}});
+</script>
+</body>
+</html>
