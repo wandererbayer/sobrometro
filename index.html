@@ -6,9 +6,9 @@
 <title>Sobrômetro</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--cream:#f5e9c8;--ink:#1c1c1c;--red:#d62828;--green:#7fc24a;--yellow:#f7d117;--orange:#f08a24}
+:root{--cream:#f5e9c8;--ink:#1c1c1c;--red:#d62828;--green:#7fc24a;--yellow:#f7d117;--orange:#f08a24;--surface:#fff;--paper1:%23c98f4e;--paper2:%23c0863f}
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:14px;
-background:#c98f4e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h6v6H0z' fill='%23c98f4e'/%3E%3Cpath d='M0 0h3v3H0zM3 3h3v3H3z' fill='%23c0863f'/%3E%3C/svg%3E");
+background:var(--bg,#c98f4e) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h6v6H0z' fill='%23c98f4e'/%3E%3Cpath d='M0 0h3v3H0zM3 3h3v3H3z' fill='%23c0863f'/%3E%3C/svg%3E");
 font-family:"Comic Sans MS","Chalkboard SE","Segoe Print",system-ui,sans-serif;color:var(--ink)}
 .card{width:100%;max-width:560px;background:var(--cream);border:6px solid var(--ink);border-radius:26px;
 box-shadow:10px 10px 0 rgba(0,0,0,.35);padding:16px 16px 22px}
@@ -23,11 +23,17 @@ box-shadow:6px 6px 0 var(--ink);text-shadow:2px 2px 0 rgba(0,0,0,.3)}
 #go:active{transform:translate(6px,6px);box-shadow:none}
 #go[disabled]{opacity:.65;cursor:wait}
 .kofi{display:inline-flex;align-items:center;gap:6px;margin:14px auto 0;padding:6px 12px;
-border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;
+border:2px solid var(--ink);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;
 font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
 .kofiwrap{text-align:center}
 .kofi i{font-style:normal;font-size:22px;line-height:1}
 .kofi:active{transform:translate(2px,2px);box-shadow:none}
+@media (prefers-color-scheme:dark){
+:root{--cream:#2b2b30;--ink:#f0e6cd;--red:#ef4444;--green:#5f9e3a;--yellow:#c9a90f;--orange:#c96f18;--surface:#3a3a41}
+body{--bg:#1a1a1d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h6v6H0z' fill='%231a1a1d'/%3E%3Cpath d='M0 0h3v3H0zM3 3h3v3H3z' fill='%23202024'/%3E%3C/svg%3E")}
+.card{box-shadow:10px 10px 0 rgba(0,0,0,.6)}
+h1{text-shadow:4px 4px 0 rgba(0,0,0,.5)}
+}
 </style>
 </head>
 <body>
@@ -35,11 +41,11 @@ font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
   <h1>Sobrômetro</h1>
   <svg viewBox="0 0 400 250" role="img" aria-label="Medidor de créditos restantes">
     <g id="bands"></g>
-    <g id="ticks" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round"></g>
-    <g id="labels" fill="#1c1c1c" font-size="21" font-weight="700" font-family="inherit"></g>
+    <g id="ticks" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"></g>
+    <g id="labels" fill="var(--ink)" font-size="21" font-weight="700" font-family="inherit"></g>
     <g id="needle">
-      <path d="M200 210 L188 198 L330 204 L188 222 Z" fill="var(--red)" stroke="#1c1c1c" stroke-width="4" stroke-linejoin="round"/>
-      <circle cx="200" cy="210" r="13" fill="var(--red)" stroke="#1c1c1c" stroke-width="4"/>
+      <path d="M200 210 L188 198 L330 204 L188 222 Z" fill="var(--red)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="200" cy="210" r="13" fill="var(--red)" stroke="var(--ink)" stroke-width="4"/>
       <circle cx="200" cy="210" r="4" fill="#fff"/>
     </g>
   </svg>
@@ -58,7 +64,7 @@ segs.forEach((s,i)=>{
   const a1=ang(s.a),a2=ang(s.b),[x1,y1]=pt(R2,a1),[x2,y2]=pt(R2,a2),[x3,y3]=pt(R1,a2),[x4,y4]=pt(R1,a1);
   const p=document.createElementNS(ns,"path");
   p.setAttribute("d",`M${x1} ${y1} A${R2} ${R2} 0 0 0 ${x2} ${y2} L${x3} ${y3} A${R1} ${R1} 0 0 1 ${x4} ${y4} Z`);
-  p.setAttribute("fill",s.c);p.setAttribute("stroke","#1c1c1c");p.setAttribute("stroke-width","4");
+  p.setAttribute("fill",s.c);p.setAttribute("stroke","var(--ink)");p.setAttribute("stroke-width","4");
   g("bands").appendChild(p);
   // trilho do texto SEMPRE da esquerda para a direita (sweep 1), senão o texto vira de cabeça pra baixo
   const id="arc"+i,r=R1+20,[sx,sy]=pt(r,a2),[ex,ey]=pt(r,a1);
